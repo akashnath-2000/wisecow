@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
         - name: wisecow
-          image: akash694/wisecow:c2736cd232a0e7287a3a4fa2aa6efe65a30346c5
+          image: akash694/wisecow:811b7f3693e2ab1a64f5da22e7d0c715795ad194
           ports:
             - containerPort: 4499
