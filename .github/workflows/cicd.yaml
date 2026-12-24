@@ -5,10 +5,16 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'deployment.yaml'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: wisecow-main
+  cancel-in-progress: false
 
 jobs:
   build-and-push:
@@ -29,3 +35,17 @@ jobs:
 
       - name: Push Docker image
         run: docker push akash694/wisecow:${{ github.sha }}
+
+      - name: Update Kubernetes deployment
+        run: |
+          sed -i "s|image: akash694/wisecow:.*|image: akash694/wisecow:${{ github.sha }}|" deployment.yaml
+
+      - name: Commit and push deployment changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployment.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Wisecow deployment image"
+            git push origin main
+          fi
